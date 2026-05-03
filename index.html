@@ -6,479 +6,1356 @@
 <title>Cocina a la Par</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
 
-  :root {
-    --bg-paper:     #FDFAF5;
-    --bg-card:      #F7F3EC;
-    --ink:          #1A1614;
-    --ink-muted:    #7A6E60;
-    --accent:       #C83535;
-    --accent-bg:    #FAF0F0;
-    --border:       #DDD6C8;
-    --frame:        rgba(200,53,53,0.4);
-    --font-display: 'Cormorant Garamond', Georgia, serif;
-    --font-body:    'Libre Baskerville', Georgia, serif;
-    --font-label:   'Jost', sans-serif;
-  }
+/* ── Tokens ── */
+:root {
+  --bg:       #f3e8d3;
+  --bg2:      #ead9c0;
+  --bg3:      #e0cda8;
+  --ink:      #1e140a;
+  --ink2:     #7a6650;
+  --ink3:     #a8917a;
+  --accent:   #c97d4e;
+  --accent2:  #5e7e48;
+  --border:   #d4c4aa;
+  --card:     #f9f2e4;
+  --serif:    'Cormorant Garamond', serif;
+  --sans:     'DM Sans', sans-serif;
 
-  html { scroll-behavior: smooth; }
+  /* Light beam tokens */
+  --beam-x:   78%;
+  --beam-y:   30%;
+  --beam-w:   55vw;
+  --beam-h:   90vh;
 
-  body {
-    background-color: #C8BDB0;
-    color: var(--ink);
-    font-family: var(--font-body);
-    overflow-x: hidden;
-    padding: 2.5rem 2rem;
-    min-height: 100vh;
-  }
+  /* Nav adaptive */
+  --nav-logo-color: var(--ink);
+  --nav-link-color: var(--ink2);
+}
 
-  /* ── PAGE FRAME ── */
-  .page-frame {
-    position: relative;
-    background-color: var(--bg-paper);
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.18' numOctaves='8' seed='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23a)' opacity='0.13'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23b)' opacity='0.09'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' seed='14' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23c)' opacity='0.06'/%3E%3C/svg%3E");
-    overflow: visible;
-    padding-top: 28px;
-  }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-x: hidden;
+}
 
-  /* 3-sided border: left + right + bottom only, inset 20px, starting from nav midpoint */
-  .page-frame::after {
-    content: '';
-    position: absolute;
-    top: 28px;
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
-    border: 1px solid var(--frame);
-    border-top: none;
-    pointer-events: none;
-    z-index: 0;
-    transition: top 0s;
-  }
-  .page-frame::before { display: none; }
-  .corner-bl, .corner-br { display: none; }
+/* ── AMBIENT WARM TINT (atardecer) ── */
+#light-beam {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 2;
+  /* base warm tint — updated by JS */
+}
 
-  /* ── NAV ── */
-  .nav-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0.9rem 2.8rem;
-    margin: -28px 20px 0;
-    position: relative;
-    z-index: 10;
-  }
-  .nav-bar::before {
-    content: ''; position: absolute; top: 50%; left: 0; right: 0;
-    height: 1px; background: var(--frame); transform: translateY(-50%); z-index: 0;
-  }
-  .nav-left, .nav-right { display: flex; align-items: center; gap: 1.2rem; position: relative; z-index: 1; }
+/* ── SHADOW BANDS — diagonal shadows, above all content ── */
+#shadow-bands {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+.shadow-band {
+  position: absolute;
+  /* width and transform set by JS */
+  background: rgba(28, 16, 6, 0.0); /* updated by JS */
+  /* soft edges via box-shadow / filter */
+  filter: blur(2px);
+  transform-origin: top right;
+}
 
-  .nav-circle {
-    width: 68px; height: 68px; border-radius: 50%;
-    background: var(--accent);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-decoration: none; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(200,53,53,0.25);
-    transition: transform 0.2s; flex-shrink: 0;
-  }
-  .nav-circle:hover { transform: scale(1.05); }
-  .nav-circle-label { font-family: var(--font-label); font-size: 0.55rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: white; line-height: 1; }
-  .nav-circle-dot { width: 5px; height: 5px; border-radius: 50%; background: white; margin-bottom: 0.2rem; }
+/* Subtle grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
 
-  .nav-link { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; background: var(--bg-paper); padding: 0 0.4rem; transition: color 0.2s; }
-  .nav-link:hover { color: var(--accent); }
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 150;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 60px;
+  /* very subtle gradient veil — helps legibility without feeling opaque */
+  background: linear-gradient(to bottom, rgba(244,234,216,0.55) 0%, transparent 100%);
+  border-bottom: none;
+  transition: background 0.6s ease;
+}
+nav.nav-dark {
+  background: linear-gradient(to bottom, rgba(20,14,8,0.55) 0%, transparent 100%);
+}
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 300;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.5s ease, opacity 0.5s ease;
+}
+nav.nav-dark .nav-logo { color: rgba(244,234,216,0.92); }
+.nav-links {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  text-decoration: none;
+  transition: color 0.5s ease;
+}
+nav.nav-dark .nav-links a { color: rgba(244,234,216,0.65); }
+nav.nav-dark .nav-links a:hover { color: rgba(244,234,216,0.95); }
+.nav-links a:hover { color: var(--ink); }
 
-  .nav-logo-block {
-    position: relative; z-index: 1;
-    background: var(--bg-paper);
-    border: 1px solid var(--frame);
-    padding: 0.35rem 2.2rem 0.45rem;
-    display: flex; flex-direction: column; align-items: center; text-decoration: none;
-  }
-  .nav-logo-main { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); line-height: 1.1; }
-  .nav-logo-sub  { font-family: var(--font-display); font-size: 0.68rem; font-weight: 300; font-style: italic; color: var(--ink-muted); letter-spacing: 0.04em; }
+/* ── SECTION BASE ── */
+section { position: relative; z-index: 1; }
 
-  .nav-oval {
-    display: flex; align-items: center; gap: 0.5rem;
-    font-family: var(--font-label); font-size: 0.6rem; font-weight: 600;
-    letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent);
-    background: var(--bg-paper); border: 1px solid var(--frame);
-    border-radius: 50px; padding: 0.55rem 1.8rem;
-    text-decoration: none; transition: all 0.2s; font-style: italic; cursor: pointer;
-  }
-  .nav-oval:hover { background: var(--accent); color: white; }
-  .nav-oval-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 80px;
+}
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 96px 72px 96px 60px;
+}
+.hero-eyebrow {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+}
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(64px, 7vw, 100px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  margin-bottom: 36px;
+  color: var(--ink);
+}
+.hero-title em {
+  font-weight: 300;
+  color: var(--accent);
+  font-style: italic;
+}
+.hero-body {
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink2);
+  max-width: 380px;
+  margin-bottom: 52px;
+  font-weight: 300;
+}
+.hero-ctas {
+  display: flex;
+  gap: 12px;
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  border-radius: 6px;
+  padding: 14px 32px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-primary:hover { background: var(--accent); }
+.btn-ghost {
+  background: transparent;
+  color: var(--ink2);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 13px 24px;
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--ink2); color: var(--ink); }
 
-  /* ── TITLE ── */
-  .hero-title-block {
-    padding: 2.5rem 2.8rem 2rem;
-    text-align: center;
-    margin: 0 20px;
-  }
-  .hero-giant-title {
-    font-family: var(--font-display);
-    font-size: clamp(3.5rem, 7vw, 6.5rem);
-    font-weight: 600; line-height: 1; color: var(--accent); letter-spacing: 0.02em;
-  }
-  .hero-giant-title em { font-style: italic; font-weight: 300; }
-  .title-sep { display: inline-block; font-size: 0.5em; vertical-align: middle; margin: 0 0.3em; opacity: 0.4; }
+.hero-right {
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+/* Extra warm light hit on hero right */
+.hero-right::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 80% 70% at 85% 25%,
+    rgba(255, 200, 100, 0.20) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-image-wrap {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+.hero-lanes {
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  position: relative;
+  z-index: 2;
+}
+.lane-card {
+  padding: 20px 28px;
+  border-right: 1px solid var(--border);
+}
+.lane-card:last-child { border-right: none; }
+.lane-label {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.lane-text {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.5;
+}
 
-  /* ── SUBTITLE ROW ── */
-  .hero-sub-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0.65rem 2.8rem; border-bottom: 1px solid var(--frame);
-    margin: 0 20px;
-  }
-  .hero-sub-left { font-family: var(--font-display); font-size: 1rem; font-style: italic; color: var(--ink-muted); font-weight: 300; }
-  .hero-award { font-family: var(--font-label); font-size: 0.58rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted); display: flex; align-items: center; gap: 0.5rem; }
-  .hero-award::before { content: '✦'; color: var(--accent); }
+/* ── TICKER ── */
+.ticker-wrap {
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--accent);
+  padding: 10px 0;
+  position: relative;
+  z-index: 1;
+}
+.ticker-inner {
+  display: inline-flex;
+  gap: 60px;
+  animation: ticker 20s linear infinite;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(244,234,216,0.9);
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
 
-  /* ── HERO BODY ── */
-  .hero-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 260px; border-top: 1px solid var(--frame); border-bottom: 1px solid var(--frame); margin: 0 20px; }
-  .hero-body-left { padding: 2rem 3rem 2rem 2.8rem; border-right: 1px solid var(--frame); display: flex; flex-direction: column; justify-content: center; }
-  .hero-eyebrow { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.8rem; }
-  .hero-eyebrow::before { content: ''; width: 1.8rem; height: 1px; background: var(--accent); flex-shrink: 0; }
-  .hero-tagline { font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.2rem); font-weight: 300; font-style: italic; color: var(--ink); line-height: 1.2; margin-bottom: 1.2rem; }
-  .hero-tagline strong { font-style: normal; font-weight: 600; color: var(--accent); }
-  .hero-desc { font-size: 0.82rem; line-height: 1.8; color: var(--ink-muted); max-width: 350px; margin-bottom: 1.8rem; }
-  .hero-cta { display: inline-flex; align-items: center; gap: 0.8rem; font-family: var(--font-label); font-size: 0.63rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent); text-decoration: none; border-bottom: 1.5px solid var(--accent); padding-bottom: 0.3rem; transition: all 0.25s; width: fit-content; }
-  .hero-cta:hover { gap: 1.3rem; opacity: 0.7; }
+/* ── FOOD PLACEHOLDER ── */
+.food-placeholder {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.food-placeholder svg { width: 100%; height: 100%; }
 
-  .hero-body-right { position: relative; overflow: hidden; background: linear-gradient(160deg, #E0D8CC 0%, #D0C4B0 50%, #C4B69A 100%); display: flex; align-items: center; justify-content: center; }
-  .hero-img-label { font-family: var(--font-display); font-size: 0.95rem; font-style: italic; color: rgba(90,75,55,0.3); letter-spacing: 0.08em; position: relative; z-index: 2; }
+/* ── SCROLL REVEAL base state ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.reveal.from-left {
+  transform: translateX(-40px);
+}
+.reveal.from-right {
+  transform: translateX(40px);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translate(0, 0);
+}
 
-  .hero-stamp { position: absolute; bottom: 2rem; left: -1.5rem; width: 108px; height: 108px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 6px 24px rgba(200,53,53,0.3); animation: spin 22s linear infinite; }
-  .hero-stamp-inner { display: flex; flex-direction: column; align-items: center; animation: spin 22s linear infinite reverse; }
-  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  .stamp-line { font-family: var(--font-display); font-size: 0.46rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.88); text-align: center; line-height: 1.5; }
-  .stamp-star { font-size: 0.9rem; color: white; }
+/* ── RECIPE SECTION ── */
+.recipes-section {
+  padding: 112px 60px;
+  border-top: 1px solid var(--border);
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 48px;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: 64px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 0.95;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.filter-btn {
+  background: var(--bg2);
+  color: var(--ink2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 7px 16px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover { background: var(--bg3); color: var(--ink); }
+.filter-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
 
-  /* ── MARQUEE ── */
-  .marquee-strip { background: var(--accent); padding: 0.8rem 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--frame); margin: 0 20px; }
-  .marquee-track { display: inline-flex; animation: marquee 28s linear infinite; }
-  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-  .marquee-item { font-family: var(--font-label); font-size: 0.58rem; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255,255,255,0.9); padding: 0 2.5rem; }
-  .marquee-sep { color: rgba(255,255,255,0.45); }
+/* Recipe grid */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.recipe-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              box-shadow 0.25s;
+  box-shadow: 0 2px 8px rgba(30, 20, 10, 0.06);
+}
+.recipe-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(30, 20, 10, 0.12);
+}
+.card-image {
+  height: 180px;
+  overflow: hidden;
+  position: relative;
+}
+.card-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(30,20,10,0.15), transparent 50%);
+}
+.card-body { padding: 20px 22px 24px; }
+.card-num {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.card-title {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1.05;
+  margin-bottom: 10px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.card-title em { font-weight: 300; }
+.card-desc {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--ink2);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+.card-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.meta-pill {
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 3px;
+}
+.meta-time { font-family: var(--sans); font-size: 11px; color: var(--ink2); }
 
-  /* ── SECTION HEADER ── */
-  .section-header { text-align: center; padding: 2.5rem 2rem 1.5rem; border-bottom: 1px solid var(--frame); margin: 0 20px; }
-  .section-title { font-family: var(--font-display); font-size: clamp(3rem, 5.5vw, 5.5rem); font-weight: 300; line-height: 1; color: var(--ink); }
-  .section-title em { font-style: italic; color: var(--accent); }
-  .section-rule { width: 50px; height: 1px; background: var(--border); margin: 1.8rem auto 0; }
+/* ── ABOUT ── */
+.about-section {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 120px 60px;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 80px;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.about-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 100% at 100% 40%,
+    rgba(255, 195, 100, 0.15) 0%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+.about-icon {
+  font-family: var(--serif);
+  font-size: 120px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--accent);
+  opacity: 0.25;
+  line-height: 1;
+  user-select: none;
+}
+.about-eyebrow {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+.about-title {
+  font-family: var(--serif);
+  font-size: 62px;
+  font-weight: 300;
+  line-height: 1.05;
+  margin-bottom: 28px;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.about-title em { font-weight: 300; color: var(--accent); }
+.about-body {
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink2);
+  max-width: 520px;
+}
 
-  /* ── SEARCH ── */
-  .search-wrap-outer { max-width: 580px; margin: 0 auto; padding: 1.5rem 2rem 0; }
-  .search-box { display: flex; align-items: center; border: 1px solid var(--border); background: white; transition: border-color 0.2s, box-shadow 0.2s; }
-  .search-box:focus-within { border-color: var(--accent); box-shadow: 0 4px 18px rgba(200,53,53,0.1); }
-  .search-icon { padding: 0 1.1rem; color: var(--accent); font-size: 0.85rem; pointer-events: none; opacity: 0.6; }
-  .search-input { flex: 1; padding: 0.95rem 1rem 0.95rem 0; border: none; background: transparent; font-family: var(--font-body); font-size: 0.84rem; color: var(--ink); outline: none; }
-  .search-input::placeholder { color: var(--ink-muted); font-style: italic; }
-  .filter-row { display: flex; gap: 0.5rem; flex-wrap: nowrap; margin-top: 1rem; justify-content: center; width: max-content; margin-left: auto; margin-right: auto; }
-  .filter-btn { font-family: var(--font-label); font-size: 0.58rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.38rem 1rem; border: 1px solid rgba(200,53,53,0.25); background: var(--accent-bg); color: var(--accent); cursor: pointer; border-radius: 2px; transition: all 0.18s; }
-  .filter-btn:hover { border-color: var(--accent); }
-  .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+/* ── FEATURES ── */
+.features-section {
+  padding: 112px 60px;
+  border-bottom: 1px solid var(--border);
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 56px;
+}
+.feature-item {
+  background: var(--card);
+  padding: 52px 44px;
+  position: relative;
+}
+/* Warm light accent on feature cards */
+.feature-item::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(
+    ellipse at 100% 0%,
+    rgba(255, 195, 100, 0.10) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.feature-num {
+  font-family: var(--serif);
+  font-size: 64px;
+  font-weight: 300;
+  color: var(--accent);
+  opacity: 0.3;
+  margin-bottom: 20px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.feature-title {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  margin-bottom: 14px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.feature-desc {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.8;
+  font-weight: 300;
+}
 
-  /* ── RECIPES ── */
-  .recipes-section { padding: 0 3rem 5rem; }
-  .recipes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0; }
-  .recipe-card { border: 1px solid var(--border); margin: -1px 0 0 -1px; padding: 2.2rem; background: var(--bg-card); cursor: pointer; transition: background 0.2s, box-shadow 0.2s, transform 0.2s; position: relative; overflow: hidden; animation: fadeUp 0.45s ease both; }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-  .recipe-card:hover { background: white; transform: translateY(-3px); z-index: 2; box-shadow: 0 10px 36px rgba(26,22,20,0.09); }
-  .recipe-card::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform 0.25s ease; }
-  .recipe-card:hover::after { transform: scaleY(1); }
-  .recipe-number { font-family: var(--font-display); font-size: 0.72rem; font-weight: 300; letter-spacing: 0.12em; color: var(--border); margin-bottom: 1.2rem; font-style: italic; }
-  .recipe-category { display: inline-block; font-family: var(--font-label); font-size: 0.55rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); background: var(--accent-bg); border: 1px solid rgba(200,53,53,0.2); padding: 0.25rem 0.7rem; border-radius: 2px; margin-bottom: 1rem; }
-  .recipe-title { font-family: var(--font-display); font-size: 1.7rem; font-weight: 400; line-height: 1.08; color: var(--ink); margin-bottom: 0.8rem; }
-  .recipe-title em { font-style: italic; font-weight: 300; color: var(--accent); }
-  .recipe-desc { font-size: 0.77rem; line-height: 1.85; color: var(--ink-muted); margin-bottom: 1.8rem; }
-  .recipe-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-  .meta-tag { font-family: var(--font-label); font-size: 0.56rem; font-weight: 400; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-muted); background: rgba(0,0,0,0.05); padding: 0.2rem 0.6rem; border-radius: 2px; }
-  .recipe-arrow { position: absolute; bottom: 2.2rem; right: 2.2rem; font-family: var(--font-label); font-size: 0.56rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); opacity: 0; transform: translateX(-6px); transition: all 0.22s; }
-  .recipe-card:hover .recipe-arrow { opacity: 1; transform: translateX(0); }
-  .no-results { grid-column: 1/-1; text-align: center; padding: 5rem 2rem; }
-  .no-results p:first-child { font-family: var(--font-display); font-size: 2rem; font-style: italic; color: var(--ink-muted); margin-bottom: 0.5rem; }
-  .no-results p:last-child { font-family: var(--font-label); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--border); }
+/* ── FOOTER ── */
+footer {
+  padding: 28px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  position: relative;
+  z-index: 1;
+}
+.footer-logo {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink);
+}
+.footer-copy {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: 0.04em;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+}
+.footer-links a {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--ink2);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+.footer-links a:hover { color: var(--ink); }
 
-  /* ── ABOUT ── */
-  .about-strip { background: transparent; border-top: 1px solid var(--frame); border-bottom: 1px solid var(--frame); padding: 3rem 4rem; display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 20px; }
-  .about-label { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.2rem; }
-  .about-title { font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 300; line-height: 1.15; color: var(--ink); margin-bottom: 1.5rem; }
-  .about-title em { font-style: italic; color: var(--accent); }
-  .about-body { font-size: 0.83rem; line-height: 1.9; color: var(--ink-muted); max-width: 620px; }
+/* ── RECIPE DETAIL PANEL ── */
+.detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 20, 10, 0.5);
+  z-index: 200;
+  display: flex;
+  justify-content: flex-end;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.detail-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+.detail-panel {
+  width: min(660px, 90vw);
+  height: 100%;
+  background: var(--card);
+  overflow-y: auto;
+  border-left: 1px solid var(--border);
+  transform: translateX(40px);
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+}
+.detail-overlay.open .detail-panel {
+  transform: translateX(0);
+}
+.detail-image { height: 280px; position: relative; }
+.detail-image::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 100px;
+  background: linear-gradient(transparent, var(--card));
+}
+.detail-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  z-index: 2;
+  background: rgba(244,234,216,0.85);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 17px;
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+.detail-close:hover { background: var(--bg2); }
+.detail-content { padding: 8px 44px 56px; }
+.detail-num {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.detail-title {
+  font-family: var(--serif);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.0;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.detail-title em { font-weight: 300; }
+.detail-desc {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink2);
+  margin-bottom: 32px;
+}
+.detail-meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 36px;
+}
+.meta-box {
+  background: var(--bg);
+  padding: 16px 18px;
+  text-align: center;
+}
+.meta-box-label {
+  font-family: var(--sans);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.meta-box-val {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--ink);
+}
+.lane-system { margin-bottom: 36px; }
+.lane-system-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.lane-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lane-box {
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.lane-box-label {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.lane-box-text {
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.timeline { }
+.timeline-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+  margin-bottom: 20px;
+  color: var(--ink);
+}
+.timeline-step {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-step:last-child { border-bottom: none; }
+.step-dot-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.step-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.step-line {
+  width: 1px;
+  flex: 1;
+  min-height: 16px;
+  background: var(--border);
+  margin-top: 6px;
+}
+.step-body { padding-top: 4px; }
+.step-time {
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--ink3);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.step-name {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.step-desc {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.6;
+}
 
-  /* ── FOOTER ── */
-  .site-footer { border-top: 1px solid var(--frame); padding: 2.2rem 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 0 20px; }
-  .footer-logo { font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-  .footer-copy { font-family: var(--font-label); font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-muted); }
-  .footer-social { display: flex; gap: 1.5rem; }
-  .footer-social a { font-family: var(--font-label); font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; transition: color 0.2s; }
-  .footer-social a:hover { color: var(--accent); }
+/* ── Placeholder SVG helper ── */
+.ph-svg { width: 100%; height: 100%; display: block; }
 
-  /* ── RESPONSIVE ── */
-  @media (max-width: 860px) {
-    body { padding: 1rem 0.6rem; }
-    .nav-link, .nav-oval { display: none; }
-    .nav-bar { padding: 0.7rem 1.2rem; }
-    .hero-title-block, .hero-sub-row { padding-left: 1.2rem; padding-right: 1.2rem; }
-    .hero-body { grid-template-columns: 1fr; }
-    .hero-body-right { display: none; }
-    .hero-body-left { border-right: none; padding: 2.5rem 1.5rem; }
-    .about-strip { padding: 3rem 2rem; }
-    .recipes-section { padding: 0 1rem 4rem; }
-    .site-footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
-  }
+/* ── PARALLEL LANE STEPS ── */
+.parallel-lanes-wrap { margin-bottom: 36px; }
+.parallel-lanes-title { font-family: var(--serif); font-size: 24px; font-weight: 400; margin-bottom: 14px; color: var(--ink); }
+.parallel-lanes { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.parallel-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+.parallel-row:last-child { border-bottom: none; }
+.parallel-row.sync-row { grid-template-columns: 1fr; background: rgba(201,125,78,0.06); border-top: 1px solid rgba(201,125,78,0.2); border-bottom: 1px solid rgba(201,125,78,0.2); }
+.parallel-cell { padding: 16px 20px; }
+.parallel-cell.sync-cell { display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+.lane-col-header { padding: 12px 20px; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 9px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.lane-col-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.p-step-time { font-family: var(--sans); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); margin-bottom: 4px; }
+.p-step-name { font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+.p-step-desc { font-family: var(--sans); font-size: 11px; color: var(--ink2); line-height: 1.6; }
+.sync-badge { background: rgba(201,125,78,0.12); border: 1px solid rgba(201,125,78,0.3); border-radius: 20px; padding: 5px 14px; font-family: var(--sans); font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sync-badge::before { content: '⚡'; font-size: 10px; }
+.sync-time-label { font-family: var(--sans); font-size: 10px; color: var(--ink3); }
 
-  .recipe-card.hidden { display: none; }
+/* ── INGREDIENTS ── */
+.ingredients-wrap { margin-bottom: 32px; }
+.ingredients-title { font-family: var(--serif); font-size: 24px; font-weight: 400; margin-bottom: 14px; color: var(--ink); }
+.ingredients-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.ing-col:first-child { border-right: 1px solid var(--border); }
+.ing-col-header { padding: 11px 18px; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 9px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.ing-list { list-style: none; }
+.ing-list li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 18px; border-bottom: 1px solid var(--border); font-family: var(--sans); font-size: 12px; color: var(--ink); line-height: 1.4; }
+.ing-list li:last-child { border-bottom: none; }
+.ing-qty { color: var(--ink3); font-size: 11px; white-space: nowrap; }
 </style>
 </head>
 <body>
 
-<div class="page-frame">
-  <div class="corner-bl"></div>
-  <div class="corner-br"></div>
+<!-- AMBIENT LIGHT BEAM -->
+<div id="light-beam"></div>
+<div id="shadow-bands"></div>
 
-  <!-- NAV -->
-  <div class="nav-bar">
-    <div class="nav-left">
-      <a href="#recetas" class="nav-circle">
-        <div class="nav-circle-dot"></div>
-        <span class="nav-circle-label">MENÚ</span>
-      </a>
-      <a href="#nosotros" class="nav-link">Nosotros</a>
-    </div>
-    <a href="#" class="nav-logo-block">
-      <span class="nav-logo-main">Cocina a la Par</span>
-      <span class="nav-logo-sub">Recetario Internacional</span>
-    </a>
-    <div class="nav-right">
-      <a href="#" class="nav-link">Instagram</a>
-      <a href="#recetas" class="nav-oval">
-        <span class="nav-oval-dot"></span>
-        Ver recetas
-      </a>
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo">cocina a la par</a>
+  <ul class="nav-links">
+    <li><a href="#recetas">Recetas</a></li>
+    <li><a href="#nosotras">Nosotras</a></li>
+    <li><a href="#">Instagram</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="reveal hero-eyebrow">Recetario Internacional · Desde 2025</div>
+    <h1 class="reveal hero-title" style="transition-delay: 0.1s">
+      Cenas para dos,<br>
+      <em>coreografiadas</em>
+    </h1>
+    <p class="reveal hero-body" style="transition-delay: 0.2s">
+      Cada uno hace su parte.<br>Sale rico. Se disfruta juntos.
+    </p>
+    <div class="reveal hero-ctas" style="transition-delay: 0.3s">
+      <a href="#recetas" class="btn-primary">Explorar recetas →</a>
+      <a href="#nosotras" class="btn-ghost">El proyecto</a>
     </div>
   </div>
 
-  <!-- TÍTULO -->
-  <div class="hero-title-block">
-    <div class="hero-giant-title">
-      Cocina <span class="title-sep">✦</span> <em>a la par</em>
+  <div class="hero-right">
+    <div class="hero-image-wrap">
+      <svg class="ph-svg" viewBox="0 0 640 520" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="ph1" x="0" y="0" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+            <rect width="14" height="14" fill="#e8d9be"/>
+            <line x1="0" y1="0" x2="0" y2="14" stroke="#d4c4a0" stroke-width="1"/>
+          </pattern>
+          <radialGradient id="beam1" cx="85%" cy="20%" r="65%">
+            <stop offset="0%" stop-color="rgba(255,210,120,0.35)"/>
+            <stop offset="50%" stop-color="rgba(255,180,80,0.08)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="520" fill="url(#ph1)"/>
+        <rect width="640" height="520" fill="url(#beam1)"/>
+        <text x="320" y="245" font-family="DM Sans, sans-serif" font-size="12" fill="#a8917a" text-anchor="middle" letter-spacing="2">FOTO PRINCIPAL</text>
+        <text x="320" y="270" font-family="DM Sans, sans-serif" font-size="10" fill="#c4aa88" text-anchor="middle" letter-spacing="1">cocina de a dos · hero</text>
+      </svg>
     </div>
-  </div>
-
-  <!-- HERO BODY -->
-  <div class="hero-body">
-    <div class="hero-body-left">
-      <span class="hero-eyebrow">Recetas del mundo</span>
-      <h1 class="hero-tagline">Cocinar <strong>juntos</strong>,<br>sin importar <em>de dónde</em></h1>
-      <p class="hero-desc">Un recetario internacional para cocinar juntos. Platos de distintas culturas, contados con calma, listos para hacerse en casa.</p>
-      <a href="#recetas" class="hero-cta">Ver recetas &nbsp;→</a>
-    </div>
-    <div class="hero-body-right">
-      <span class="hero-img-label">Tu foto de portada acá</span>
-      <div class="hero-stamp">
-        <div class="hero-stamp-inner">
-          <span class="stamp-line">Cocina<br>Internacional</span>
-          <span class="stamp-star">✦</span>
-          <span class="stamp-line">desde<br>2025</span>
-        </div>
+    <div class="hero-lanes">
+      <div class="lane-card">
+        <div class="lane-label" style="color: var(--accent)">Lane A · Prep</div>
+        <div class="lane-text">Mise en place · Cortes · Armado</div>
+      </div>
+      <div class="lane-card">
+        <div class="lane-label" style="color: var(--accent2)">Lane B · Fuego</div>
+        <div class="lane-text">Salsas · Cocción · Punto justo</div>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- MARQUEE -->
-  <div class="marquee-strip" aria-hidden="true">
-    <div class="marquee-track">
-      <span class="marquee-item">Recetas gratuitas <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Cocina internacional <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Para todos los niveles <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Sabores del mundo <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Hecho con amor <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Recetas gratuitas <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Cocina internacional <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Para todos los niveles <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Sabores del mundo <span class="marquee-sep">✦</span></span>
-      <span class="marquee-item">Hecho con amor <span class="marquee-sep">✦</span></span>
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span>Recetas gratuitas ✦</span>
+    <span>Cocina internacional ✦</span>
+    <span>Para dos ✦</span>
+    <span>Sabores del mundo ✦</span>
+    <span>Hecho con amor ✦</span>
+    <span>Sistema dual ✦</span>
+    <span>Sin caos ✦</span>
+    <span>Recetas gratuitas ✦</span>
+    <span>Cocina internacional ✦</span>
+    <span>Para dos ✦</span>
+    <span>Sabores del mundo ✦</span>
+    <span>Hecho con amor ✦</span>
+    <span>Sistema dual ✦</span>
+    <span>Sin caos ✦</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="reveal section-header" style="margin-bottom: 0">
+    <h2 class="section-title" style="font-size: 52px; font-style: normal; font-weight: 300; letter-spacing: -0.02em">El sistema</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-item reveal" style="transition-delay: 0.05s">
+      <div class="feature-num">01</div>
+      <div class="feature-title">Sistema dual</div>
+      <div class="feature-desc">Cada receta tiene dos lanes: A (prep y mise en place) y B (fuego y cocción). Cada uno toma su rol y trabajan en paralelo.</div>
+    </div>
+    <div class="feature-item reveal" style="transition-delay: 0.15s">
+      <div class="feature-num">02</div>
+      <div class="feature-title">Sincronías</div>
+      <div class="feature-desc">Cada 20–30 minutos hay un momento de sincronía: ambos actúan a la vez. Condimentan, mezclan, emplatan. La coreografía.</div>
+    </div>
+    <div class="feature-item reveal" style="transition-delay: 0.25s">
+      <div class="feature-num">03</div>
+      <div class="feature-title">Recetas del mundo</div>
+      <div class="feature-desc">Platos de Asia, Europa, Latinoamérica, Medio Oriente y África. Cada uno un viaje. Todos listos para hacerse en casa.</div>
     </div>
   </div>
+</section>
 
-  <!-- RECETAS -->
-  <section id="recetas">
-    <div class="section-header">
-      <h2 class="section-title"><em>El recetario</em></h2>
-      <div class="section-rule"></div>
-    </div>
-    <div class="search-wrap-outer">
-      <div class="search-box">
-        <span class="search-icon">⌕</span>
-        <input type="text" class="search-input" id="searchInput" placeholder="Buscá una receta, ingrediente o país…" oninput="filterRecipes()">
-      </div>
-      <div class="filter-row">
-        <button class="filter-btn active" onclick="setFilter('todas',this)">Todas</button>
-        <button class="filter-btn" onclick="setFilter('asia',this)">Asia</button>
-        <button class="filter-btn" onclick="setFilter('europa',this)">Europa</button>
-        <button class="filter-btn" onclick="setFilter('latam',this)">Latinoamérica</button>
-        <button class="filter-btn" onclick="setFilter('medio oriente',this)">Medio Oriente</button>
-        <button class="filter-btn" onclick="setFilter('africa',this)">África</button>
-      </div>
-    </div>
-    <div class="recipes-section">
-      <div class="recipes-grid" id="recipesGrid">
-
-        <div class="recipe-card" data-category="asia" data-tags="ramen japón fideos sopa caldo">
-          <div class="recipe-number">Nº 001</div>
-          <span class="recipe-category">Asia · Japón</span>
-          <h3 class="recipe-title">Ramen <em>casero</em></h3>
-          <p class="recipe-desc">Caldo profundo, fideos elásticos y un huevo marinado que lo cambia todo. La versión de casa que vale la pena.</p>
-          <div class="recipe-meta"><span class="meta-tag">90 min</span><span class="meta-tag">Media</span><span class="meta-tag">4 porciones</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="latam" data-tags="empanadas argentina horno carne">
-          <div class="recipe-number">Nº 002</div>
-          <span class="recipe-category">Latinoamérica · Argentina</span>
-          <h3 class="recipe-title">Empanadas <em>al horno</em></h3>
-          <p class="recipe-desc">Con el repulgue perfecto y un relleno jugoso. La receta familiar que viaja bien a cualquier mesa.</p>
-          <div class="recipe-meta"><span class="meta-tag">75 min</span><span class="meta-tag">Fácil</span><span class="meta-tag">12 unidades</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="europa" data-tags="pasta italia carbonara huevo panceta">
-          <div class="recipe-number">Nº 003</div>
-          <span class="recipe-category">Europa · Italia</span>
-          <h3 class="recipe-title">Carbonara <em>de verdad</em></h3>
-          <p class="recipe-desc">Sin crema, sin cebolla. Solo huevo, guanciale, pecorino y la técnica justa. La romana original.</p>
-          <div class="recipe-meta"><span class="meta-tag">25 min</span><span class="meta-tag">Media</span><span class="meta-tag">2 porciones</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="medio oriente" data-tags="hummus garbanzos tahini limon">
-          <div class="recipe-number">Nº 004</div>
-          <span class="recipe-category">Medio Oriente · Líbano</span>
-          <h3 class="recipe-title">Hummus <em>suave</em></h3>
-          <p class="recipe-desc">La versión que cambia la textura para siempre: garbanzos pelados, tahini de calidad y mucho limón.</p>
-          <div class="recipe-meta"><span class="meta-tag">20 min</span><span class="meta-tag">Fácil</span><span class="meta-tag">6 porciones</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="asia" data-tags="pad thai tailandia fideos maní pollo">
-          <div class="recipe-number">Nº 005</div>
-          <span class="recipe-category">Asia · Tailandia</span>
-          <h3 class="recipe-title">Pad Thai <em>clásico</em></h3>
-          <p class="recipe-desc">El equilibrio perfecto entre dulce, ácido y salado. Con fideos de arroz, maní y salsa de tamarindo.</p>
-          <div class="recipe-meta"><span class="meta-tag">35 min</span><span class="meta-tag">Media</span><span class="meta-tag">2 porciones</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="africa" data-tags="tagine marruecos pollo especias canela">
-          <div class="recipe-number">Nº 006</div>
-          <span class="recipe-category">África · Marruecos</span>
-          <h3 class="recipe-title">Tagine de <em>pollo</em></h3>
-          <p class="recipe-desc">Cocinado despacio con aceitunas, limón preservado y una mezcla de especias que perfuma toda la cocina.</p>
-          <div class="recipe-meta"><span class="meta-tag">90 min</span><span class="meta-tag">Media</span><span class="meta-tag">4 porciones</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="europa" data-tags="croissant francia manteca hojaldrado">
-          <div class="recipe-number">Nº 007</div>
-          <span class="recipe-category">Europa · Francia</span>
-          <h3 class="recipe-title">Croissant <em>laminado</em></h3>
-          <p class="recipe-desc">El proceso largo que vale cada minuto. Capas y capas de manteca fría. El proyecto del fin de semana.</p>
-          <div class="recipe-meta"><span class="meta-tag">3 horas</span><span class="meta-tag">Difícil</span><span class="meta-tag">8 unidades</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="latam" data-tags="ceviche perú pescado limón cilantro">
-          <div class="recipe-number">Nº 008</div>
-          <span class="recipe-category">Latinoamérica · Perú</span>
-          <h3 class="recipe-title">Ceviche <em>peruano</em></h3>
-          <p class="recipe-desc">El secreto está en el leche de tigre: ácido, picante y completamente adictivo. Listo en 15 minutos.</p>
-          <div class="recipe-meta"><span class="meta-tag">15 min</span><span class="meta-tag">Fácil</span><span class="meta-tag">4 porciones</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="recipe-card" data-category="asia" data-tags="dim sum china gyoza vapor">
-          <div class="recipe-number">Nº 009</div>
-          <span class="recipe-category">Asia · China</span>
-          <h3 class="recipe-title">Dim Sum <em>al vapor</em></h3>
-          <p class="recipe-desc">Masa fina, relleno aromático y la técnica del pliegue que parece complicada pero no lo es tanto.</p>
-          <div class="recipe-meta"><span class="meta-tag">60 min</span><span class="meta-tag">Media</span><span class="meta-tag">20 unidades</span></div>
-          <span class="recipe-arrow">Ver receta →</span>
-        </div>
-
-        <div class="no-results hidden" id="noResults">
-          <p>Sin resultados</p>
-          <p>Intentá con otro término o categoría</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section class="about-strip" id="nosotros">
-    <span class="about-label">Sobre el proyecto</span>
-    <h2 class="about-title">Cocinar <em>juntos</em>, sin importar de dónde</h2>
-    <p class="about-body">Cocina a la Par nació de la idea de que cocinar es un idioma universal. Cada receta es un viaje: a un mercado de Bangkok, a una cocina de Roma, a una sobremesa en Lima. Acá juntamos esos sabores para que los hagas en casa, a tu ritmo, con lo que tenés.</p>
-  </section>
-
-  <!-- FOOTER -->
-  <div class="site-footer">
-    <span class="footer-logo">Cocina a la Par</span>
-    <span class="footer-copy">© 2025 · cocinaalapar.com</span>
-    <div class="footer-social">
-      <a href="#">Instagram</a>
-      <a href="#">Pinterest</a>
+<!-- RECIPES -->
+<section class="recipes-section" id="recetas">
+  <div class="section-header">
+    <h2 class="section-title reveal">El recetario</h2>
+    <div class="filters reveal" style="transition-delay: 0.1s" id="filters">
+      <button class="filter-btn active" data-filter="Todas">Todas</button>
+      <button class="filter-btn" data-filter="Asia">Asia</button>
+      <button class="filter-btn" data-filter="Europa">Europa</button>
+      <button class="filter-btn" data-filter="Latinoamérica">Latinoamérica</button>
+      <button class="filter-btn" data-filter="Medio Oriente">Medio Oriente</button>
+      <button class="filter-btn" data-filter="África">África</button>
     </div>
   </div>
+  <div class="recipe-grid" id="recipe-grid"></div>
+</section>
 
+<!-- ABOUT -->
+<section class="about-section" id="nosotras">
+  <div class="reveal from-left">
+    <div class="about-icon">∞</div>
+    <div class="about-eyebrow" style="margin-top: 16px">Sobre el proyecto</div>
+  </div>
+  <div>
+    <h2 class="reveal about-title" style="transition-delay: 0.1s">
+      Cocinar es un<br>idioma <em>universal</em>
+    </h2>
+    <p class="reveal about-body" style="transition-delay: 0.2s">
+      Cocina a la Par nació de la idea de que la cocina une. Cada receta es un viaje: 
+      un mercado de Bangkok, una cocina de Roma, una sobremesa en Lima. 
+      Acá juntamos esos sabores para que los hagas con quien querés, a tu ritmo, con lo que tenés.
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">cocina a la par</span>
+  <span class="footer-copy">© 2025 · cocinaalapar.com</span>
+  <ul class="footer-links">
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">Pinterest</a></li>
+  </ul>
+</footer>
+
+<!-- RECIPE DETAIL PANEL -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-image" id="detail-image">
+      <button class="detail-close" id="detail-close">×</button>
+    </div>
+    <div class="detail-content">
+      <div class="detail-num" id="detail-num"></div>
+      <h2 class="detail-title" id="detail-title"></h2>
+      <p class="detail-desc" id="detail-desc"></p>
+      <div class="detail-meta" id="detail-meta"></div>
+      <div class="ingredients-wrap">
+        <div class="ingredients-title">Ingredientes</div>
+        <div class="ingredients-grid" id="detail-ingredients"></div>
+      </div>
+      <div class="parallel-lanes-wrap">
+        <div class="parallel-lanes-title">Coreografía en paralelo</div>
+        <div class="parallel-lanes" id="detail-parallel"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-  let activeFilter = 'todas';
-  function setFilter(filter, btn) {
-    activeFilter = filter;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    filterRecipes();
-  }
-  function filterRecipes() {
-    const query = document.getElementById('searchInput').value.toLowerCase().trim();
-    const cards = document.querySelectorAll('.recipe-card[data-category]');
-    let visible = 0;
-    cards.forEach(card => {
-      const cat   = card.dataset.category || '';
-      const tags  = card.dataset.tags || '';
-      const title = card.querySelector('.recipe-title')?.textContent.toLowerCase() || '';
-      const desc  = card.querySelector('.recipe-desc')?.textContent.toLowerCase() || '';
-      const ok = (activeFilter === 'todas' || cat === activeFilter) &&
-                 (!query || title.includes(query) || tags.includes(query) || desc.includes(query) || cat.includes(query));
-      if (ok) { card.classList.remove('hidden'); card.style.animationDelay = (visible++ * 0.05) + 's'; }
-      else card.classList.add('hidden');
-    });
-    document.getElementById('noResults').classList.toggle('hidden', visible > 0);
-  }
-  document.querySelectorAll('.recipe-card[data-category]').forEach((c,i) => c.style.animationDelay = (i*0.06)+'s');
+// ── DATA ──────────────────────────────────────────────────────────────────
+const RECIPES = [
+  { id:1, num:"001", region:"Asia · Japón",           category:"Asia",          title:"Ramen",     sub:"casero",    desc:"Caldo profundo, fideos elásticos y un huevo marinado que lo cambia todo. La versión de casa que vale la pena.",         time:"90 min", diff:"Media",  yield:"2 porciones", laneA:"Huevo marinado · Toppings · Nori",  laneB:"Caldo dashi · Fideos · Tare",    color:"#8B6914" },
+  { id:2, num:"002", region:"Latinoamérica · Argentina", category:"Latinoamérica", title:"Empanadas", sub:"al horno",  desc:"Con el repulgue perfecto y un relleno jugoso. La receta familiar que viaja bien a cualquier mesa.",                    time:"75 min", diff:"Fácil",  yield:"12 unidades", laneA:"Masa · Repulgue · Armado",          laneB:"Relleno · Horneado",             color:"#6B4226" },
+  { id:3, num:"003", region:"Europa · Italia",         category:"Europa",        title:"Carbonara", sub:"de verdad", desc:"Sin crema, sin cebolla. Solo huevo, guanciale, pecorino y la técnica justa. La romana original.",                      time:"25 min", diff:"Media",  yield:"2 porciones", laneA:"Yemas · Pecorino · Pimienta",      laneB:"Guanciale · Pasta · Emulsión",   color:"#7A5C35" },
+  { id:4, num:"004", region:"Medio Oriente · Líbano",  category:"Medio Oriente", title:"Hummus",    sub:"suave",     desc:"Garbanzos pelados, tahini de calidad y mucho limón. La versión que cambia la textura para siempre.",                  time:"20 min", diff:"Fácil",  yield:"6 porciones", laneA:"Garbanzos pelados · Limón · Ajo",  laneB:"Tahini · Aceite · Especias",     color:"#5C6B3A" },
+  { id:5, num:"005", region:"Asia · Tailandia",        category:"Asia",          title:"Pad Thai",  sub:"clásico",   desc:"El equilibrio perfecto entre dulce, ácido y salado. Con fideos de arroz, maní y salsa de tamarindo.",                 time:"35 min", diff:"Media",  yield:"2 porciones", laneA:"Fideos remojados · Huevo · Maní", laneB:"Wok · Salsa tamarindo · Tofu",   color:"#8B4513" },
+  { id:6, num:"006", region:"África · Marruecos",      category:"África",        title:"Tagine",    sub:"de pollo",  desc:"Cocinado despacio con aceitunas, limón preservado y una mezcla de especias que perfuma toda la cocina.",               time:"90 min", diff:"Media",  yield:"4 porciones", laneA:"Especias · Mise en place",         laneB:"Tagine · Cocción lenta · Limón", color:"#704214" },
+  { id:7, num:"007", region:"Europa · Francia",        category:"Europa",        title:"Croissant", sub:"laminado",  desc:"El proceso largo que vale cada minuto. Capas y capas de manteca fría. El proyecto del fin de semana.",                 time:"3 horas", diff:"Difícil", yield:"8 unidades", laneA:"Détrempe · Laminado · Reposo",    laneB:"Manteca fría · Horneado",        color:"#9B7B3A" },
+  { id:8, num:"008", region:"Latinoamérica · Perú",    category:"Latinoamérica", title:"Ceviche",   sub:"peruano",   desc:"El secreto está en el leche de tigre: ácido, picante y completamente adictivo. Listo en 15 minutos.",                  time:"15 min", diff:"Fácil",  yield:"4 porciones", laneA:"Pescado · Limón · Corte",          laneB:"Leche de tigre · Ají · Cilantro", color:"#4A7B6B" },
+  { id:9, num:"009", region:"Asia · China",            category:"Asia",          title:"Dim Sum",   sub:"al vapor",  desc:"Masa fina, relleno aromático y la técnica del pliegue que parece complicada pero no lo es tanto.",                     time:"60 min", diff:"Media",  yield:"20 unidades", laneA:"Masa · Pliegue · Armado",          laneB:"Relleno · Vaporera · Timing",    color:"#7A4A3A" },
+];
 
-  // Align frame border top with nav center line
-  function alignFrameBorder() {
-    const nav = document.querySelector('.nav-bar');
-    const frame = document.querySelector('.page-frame');
-    if (!nav || !frame) return;
-    const navRect = nav.getBoundingClientRect();
-    const frameRect = frame.getBoundingClientRect();
-    const navCenter = navRect.top + navRect.height / 2 - frameRect.top;
-    // inject a style rule for ::after top
-    let st = document.getElementById('frame-after-style');
-    if (!st) { st = document.createElement('style'); st.id = 'frame-after-style'; document.head.appendChild(st); }
-    st.textContent = `.page-frame::after { top: ${navCenter}px !important; }`;
+const DIFF_COLOR = { "Fácil": "#5a6b43", "Media": "#c47a4a", "Difícil": "#9b3a3a" };
+
+const INGREDIENTS = {
+  1: { A: [{n:"Huevo",q:"2 unid."},{n:"Salsa de soja",q:"3 cdas"},{n:"Mirin",q:"2 cdas"},{n:"Nori",q:"2 hojas"},{n:"Cebolla de verdeo",q:"2 tallos"}], B: [{n:"Caldo dashi",q:"1.5L"},{n:"Pasta de miso",q:"3 cdas"},{n:"Fideos ramen",q:"200g"},{n:"Tare (soja+mirin)",q:"4 cdas"},{n:"Aceite de sésamo",q:"1 cda"}] },
+  2: { A: [{n:"Harina 0000",q:"500g"},{n:"Manteca",q:"100g"},{n:"Huevo",q:"2 unid."},{n:"Sal",q:"c/n"},{n:"Agua tibia",q:"c/n"}], B: [{n:"Carne picada",q:"400g"},{n:"Cebolla",q:"1 grande"},{n:"Morron",q:"1 unid."},{n:"Aceitunas",q:"100g"},{n:"Huevo duro",q:"2 unid."}] },
+  3: { A: [{n:"Yemas de huevo",q:"4 unid."},{n:"Pecorino romano",q:"80g"},{n:"Pimienta negra",q:"abundante"}], B: [{n:"Guanciale",q:"150g"},{n:"Rigatoni",q:"200g"},{n:"Agua de pasta",q:"reservar"},{n:"Sal",q:"c/n"}] },
+  4: { A: [{n:"Garbanzos cocidos",q:"400g"},{n:"Limón",q:"2 unid."},{n:"Ajo",q:"1 diente"},{n:"Sal",q:"c/n"}], B: [{n:"Tahini",q:"80g"},{n:"Aceite de oliva",q:"4 cdas"},{n:"Comino",q:"½ cdita"},{n:"Pimentón ahumado",q:"c/n"}] },
+  5: { A: [{n:"Fideos de arroz",q:"200g"},{n:"Huevo",q:"2 unid."},{n:"Maní tostado",q:"50g"},{n:"Brotes de soja",q:"100g"},{n:"Lima",q:"2 unid."}], B: [{n:"Salsa de tamarindo",q:"3 cdas"},{n:"Salsa de pescado",q:"2 cdas"},{n:"Azúcar de palma",q:"1 cda"},{n:"Tofu firme",q:"150g"},{n:"Ají rojo",q:"1 unid."}] },
+  6: { A: [{n:"Ras el hanout",q:"2 cdas"},{n:"Cúrcuma",q:"1 cdita"},{n:"Jengibre",q:"1 cdita"},{n:"Limón preservado",q:"1 unid."},{n:"Aceitunas verdes",q:"100g"}], B: [{n:"Pollo troceado",q:"1kg"},{n:"Cebolla",q:"2 grandes"},{n:"Ajo",q:"4 dientes"},{n:"Caldo de pollo",q:"200ml"},{n:"Aceite de oliva",q:"3 cdas"}] },
+  7: { A: [{n:"Harina 000",q:"500g"},{n:"Leche",q:"140ml"},{n:"Agua",q:"140ml"},{n:"Azúcar",q:"55g"},{n:"Levadura",q:"7g"}], B: [{n:"Manteca fría",q:"280g"},{n:"Huevo (dorar)",q:"1 unid."}] },
+  8: { A: [{n:"Corvina",q:"400g"},{n:"Limón",q:"6 unid."},{n:"Sal",q:"c/n"},{n:"Ají amarillo",q:"1 unid."},{n:"Choclo",q:"acompañar"}], B: [{n:"Leche de tigre base",q:"200ml"},{n:"Ají limo",q:"1 unid."},{n:"Cilantro",q:"c/n"},{n:"Jengibre",q:"trozo"},{n:"Caldo pescado",q:"50ml"}] },
+  9: { A: [{n:"Harina de trigo",q:"300g"},{n:"Agua hirviendo",q:"150ml"},{n:"Sal",q:"c/n"}], B: [{n:"Cerdo picado",q:"300g"},{n:"Col napa",q:"200g"},{n:"Jengibre rallado",q:"1 cda"},{n:"Cebolla verdeo",q:"3 tallos"},{n:"Salsa de soja",q:"2 cdas"}] }
+};
+
+const LANE_STEPS = {
+  A: [
+    { time:"0:00–5:00",   name:"Mise en place",      desc:"Organizar ingredientes del Lane A. Pesar, clasificar, preparar bowls." },
+    { time:"5:00–15:00",  name:"Prep principal",      desc:"Ejecutar la preparación central: cortes, mezclas, masas o marinadas." },
+    { time:"15:00–25:00", name:"Ajuste fino",          desc:"Afinar texturas, temperaturas y condimentos del Lane A." },
+    { time:"25:00+",      name:"Listo para ensamblar", desc:"Todos los elementos del Lane A listos. Esperar sincronía final." },
+  ],
+  B: [
+    { time:"0:00–5:00",   name:"Setup de fuego",      desc:"Prender fuego, alistar sartenes, ollas y temperaturas necesarias." },
+    { time:"5:00–15:00",  name:"Cocción principal",    desc:"El momento más técnico. Controlar el punto, temperatura y timing." },
+    { time:"15:00–25:00", name:"Salsas y terminado",   desc:"Reducir salsas, ajustar sazón, preparar para el ensamble final." },
+    { time:"25:00+",      name:"Listo para emplatar",  desc:"La base cocida está lista. Mantener caliente y esperar sincronía." },
+  ],
+  sync: [
+    { time:"10:00", name:"Sincronía 1 — condimentar", desc:"Ambos agregan sal y especias al mismo tiempo." },
+    { time:"25:00", name:"Sincronía 2 — emplatado",   desc:"Ambos emplatan juntos y hacen la prueba cruzada." },
+  ]
+};
+
+// ── RENDER RECIPES ────────────────────────────────────────────────────────
+function makePlaceholder(color, label, w=400, h=260) {
+  const id = `ph_${Math.random().toString(36).slice(2)}`;
+  return `<svg class="ph-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="${id}" x="0" y="0" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="12" height="12" fill="${color}1a"/>
+        <line x1="0" y1="0" x2="0" y2="12" stroke="${color}33" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="${w}" height="${h}" fill="url(#${id})"/>
+    <rect width="${w}" height="${h}" fill="${color}0a"/>
+    <text x="${w/2}" y="${h/2-6}" font-family="DM Sans,sans-serif" font-size="10" fill="${color}88" text-anchor="middle" letter-spacing="2">${label.toUpperCase()}</text>
+    <text x="${w/2}" y="${h/2+14}" font-family="DM Sans,sans-serif" font-size="9" fill="${color}55" text-anchor="middle" letter-spacing="1">fotografía aquí</text>
+  </svg>`;
+}
+
+function renderRecipes(list) {
+  const grid = document.getElementById('recipe-grid');
+  grid.innerHTML = '';
+  list.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card reveal';
+    card.style.transitionDelay = `${i * 0.07}s`;
+    card.dataset.id = r.id;
+    card.innerHTML = `
+      <div class="card-image">${makePlaceholder(r.color, r.title + ' ' + r.sub)}</div>
+      <div class="card-body">
+        <div class="card-num">Nº ${r.num} · ${r.region}</div>
+        <div class="card-title">${r.title} <em>${r.sub}</em></div>
+        <div class="card-desc">${r.desc}</div>
+        <div class="card-meta">
+          <span class="meta-time">${r.time}</span>
+          <span class="meta-pill" style="color:${DIFF_COLOR[r.diff]};background:${DIFF_COLOR[r.diff]}18">${r.diff}</span>
+          <span class="meta-time">${r.yield}</span>
+        </div>
+      </div>`;
+    card.addEventListener('click', () => openDetail(r));
+    grid.appendChild(card);
+  });
+  // Re-observe new cards
+  setTimeout(() => observeAll(), 50);
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const f = btn.dataset.filter;
+  const filtered = f === 'Todas' ? RECIPES : RECIPES.filter(r => r.category === f || r.region.startsWith(f));
+  renderRecipes(filtered);
+});
+
+// ── DETAIL PANEL ──────────────────────────────────────────────────────────
+function openDetail(r) {
+  document.getElementById('detail-num').textContent = `Nº ${r.num} · ${r.region}`;
+  document.getElementById('detail-title').innerHTML = `${r.title} <em>${r.sub}</em>`;
+  document.getElementById('detail-desc').textContent = r.desc;
+  document.getElementById('detail-image').innerHTML = `
+    <button class="detail-close" id="detail-close">×</button>
+    ${makePlaceholder(r.color, r.title + ' ' + r.sub, 660, 280)}`;
+  document.getElementById('detail-meta').innerHTML = [
+    { label: 'Tiempo',      val: r.time  },
+    { label: 'Dificultad', val: r.diff  },
+    { label: 'Porciones',  val: r.yield },
+  ].map(m => `<div class="meta-box"><div class="meta-box-label">${m.label}</div><div class="meta-box-val">${m.val}</div></div>`).join('');
+  // Ingredients
+  const ing = INGREDIENTS[r.id] || { A: [], B: [] };
+  document.getElementById('detail-ingredients').innerHTML = `
+    <div class="ing-col">
+      <div class="ing-col-header" style="color:var(--accent)">
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0"></span>
+        Lane A · Prep
+      </div>
+      <ul class="ing-list">${ing.A.map(i => `<li><span>${i.n}</span><span class="ing-qty">${i.q}</span></li>`).join('')}</ul>
+    </div>
+    <div class="ing-col">
+      <div class="ing-col-header" style="color:var(--accent2)">
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--accent2);display:inline-block;flex-shrink:0"></span>
+        Lane B · Fuego
+      </div>
+      <ul class="ing-list">${ing.B.map(i => `<li><span>${i.n}</span><span class="ing-qty">${i.q}</span></li>`).join('')}</ul>
+    </div>`;
+
+  // Parallel lanes
+  const stepsA = LANE_STEPS.A;
+  const stepsB = LANE_STEPS.B;
+  let ph = `
+    <div class="parallel-row" style="background:var(--bg2)">
+      <div class="lane-col-header" style="color:var(--accent);border-right:1px solid var(--border)">
+        <span class="lane-col-dot" style="background:var(--accent)"></span>Lane A · Prep
+      </div>
+      <div class="lane-col-header" style="color:var(--accent2)">
+        <span class="lane-col-dot" style="background:var(--accent2)"></span>Lane B · Fuego
+      </div>
+    </div>`;
+  for (let i = 0; i < stepsA.length; i++) {
+    const a = stepsA[i], b = stepsB[i];
+    if (i === 1) {
+      const s = LANE_STEPS.sync[0];
+      ph += `<div class="parallel-row sync-row"><div class="parallel-cell sync-cell"><span class="sync-badge">Sincronía · ${s.time}</span><span class="sync-time-label">${s.name}</span></div></div>`;
+    }
+    ph += `<div class="parallel-row">
+      <div class="parallel-cell" style="border-right:1px solid var(--border)">
+        <div class="p-step-time">${a.time}</div>
+        <div class="p-step-name">${a.name}</div>
+        <div class="p-step-desc">${a.desc}</div>
+      </div>
+      <div class="parallel-cell">
+        <div class="p-step-time">${b.time}</div>
+        <div class="p-step-name">${b.name}</div>
+        <div class="p-step-desc">${b.desc}</div>
+      </div>
+    </div>`;
+    if (i === stepsA.length - 1) {
+      const s = LANE_STEPS.sync[1];
+      ph += `<div class="parallel-row sync-row"><div class="parallel-cell sync-cell"><span class="sync-badge">Sincronía · ${s.time}</span><span class="sync-time-label">${s.name}</span></div></div>`;
+    }
   }
-  alignFrameBorder();
-  window.addEventListener('resize', alignFrameBorder);
+  document.getElementById('detail-parallel').innerHTML = ph;
+
+  const overlay = document.getElementById('detail-overlay');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('detail-panel').scrollTop = 0;
+
+  // re-attach close listener
+  setTimeout(() => {
+    document.getElementById('detail-close').addEventListener('click', closeDetail);
+  }, 10);
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('detail-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeDetail();
+});
+
+// ── SCROLL ANIMATIONS ─────────────────────────────────────────────────────
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+function observeAll() {
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+}
+
+// Initial hero elements are visible immediately
+document.querySelectorAll('.hero .reveal').forEach(el => {
+  setTimeout(() => el.classList.add('visible'), 80);
+});
+
+// ── NAV: always transparent — color adapts in updateNavColors()
+
+// ── LIGHT BEAM PARALLAX ───────────────────────────────────────────────────
+// The beam shifts subtly as you scroll — like the sun moving across the kitchen
+const beam = document.getElementById('light-beam');
+let ticking = false;
+
+// Persiana horizontal — evenly spaced thin slat shadows
+// slat: thickness of shadow band (px), gap: light gap between slats (px)
+const BLIND = {
+  slats: 9,        // number of slat shadows
+  slatW: 22,       // shadow band width px (slightly wider for softer feel)
+  gapW:  58,       // light gap width px
+  angle: 12,       // degrees from horizontal — shallow, like late afternoon
+  opacity: 0.16,   // much lighter — translucent shadows
+  blur: 14,        // much more blur — soft diffused edges
+};
+
+// Pre-create band elements once for performance
+let bandEls = [];
+function initBands() {
+  const container = document.getElementById('shadow-bands');
+  if (!container) return;
+  container.innerHTML = '';
+  bandEls = [];
+  for (let i = 0; i < BLIND.slats; i++) {
+    const div = document.createElement('div');
+    div.style.cssText = `
+      position: absolute;
+      left: -200px;
+      pointer-events: none;
+      will-change: transform;
+    `;
+    container.appendChild(div);
+    bandEls.push(div);
+  }
+}
+
+function drawShadowBands(progress) {
+  if (bandEls.length === 0) initBands();
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  // Angle shifts gently with scroll — sun sinking
+  const angle = BLIND.angle + progress * 5; // 14° → 19°
+  const angleRad = angle * Math.PI / 180;
+
+  // Parallax: very slow drift — barely perceptible, natural
+  const scrollY = window.scrollY;
+  const parallaxShift = scrollY * 0.04; // very subtle downward drift
+
+  // Almost no horizontal drift
+  const horizontalDrift = scrollY * 0.01;
+
+  const unit = BLIND.slatW + BLIND.gapW;
+  const bandLen = W / Math.cos(angleRad) + H * Math.tan(angleRad) + 400;
+  const opacity = Math.min(BLIND.opacity + progress * 0.08, 0.42);
+
+  bandEls.forEach((div, i) => {
+    const startY = -BLIND.slatW + i * unit + parallaxShift;
+
+    div.style.width  = `${bandLen + 600}px`;
+    div.style.height = `${BLIND.slatW}px`;
+    div.style.top    = `${startY}px`;
+    // Anchor from RIGHT edge, travel toward left
+    div.style.left   = `${W - bandLen - 300 + horizontalDrift}px`;
+    div.style.background = `rgba(18, 8, 2, ${opacity})`;
+    div.style.filter = `blur(${BLIND.blur}px)`;
+    // Negative angle — mirror the diagonal direction
+    div.style.transform = `rotate(${-angle}deg)`;
+    div.style.transformOrigin = 'right center';
+  });
+}
+
+function updateBeam() {
+  const scrollY = window.scrollY;
+  const maxScroll = document.body.scrollHeight - window.innerHeight || 1;
+  const progress = Math.min(scrollY / maxScroll, 1);
+
+  const beamX  = 85 - progress * 20;
+  const beamY  = 8  + progress * 48;
+
+  // Warm sunset tint — light source from the RIGHT
+  const sunsetR1 = Math.round(220 + progress * 15);
+  const sunsetG1 = Math.round(140 - progress * 30);
+  const sunsetB1 = Math.round(50  - progress * 20);
+  const tintOp   = 0.32 + progress * 0.08;
+
+  beam.style.background = `
+    radial-gradient(ellipse 120% 80% at 15% 20%,
+      rgba(${sunsetR1},${sunsetG1},${sunsetB1},${tintOp}) 0%,
+      rgba(${sunsetR1-20},${sunsetG1-20},${sunsetB1-10},${tintOp*0.7}) 40%,
+      rgba(${sunsetR1-40},${sunsetG1-40},${sunsetB1},${tintOp*0.3}) 80%,
+      transparent 100%),
+    radial-gradient(ellipse 60% 60% at 0% 0%,
+      rgba(255,180,60,${tintOp*0.5}) 0%,
+      transparent 60%)
+  `;
+
+  // Draw window shadow bands (atardecer JAJA-style)
+  drawShadowBands(progress);
+
+  updateNavColors(progress);
+  ticking = false;
+}
+
+function updateNavColors(progress) {
+  const navEl = document.getElementById('main-nav');
+  // Detect approximate bg brightness at nav position
+  // Use section positions to determine which section is behind nav
+  const navH = 80;
+  let isDark = false;
+  document.querySelectorAll('section').forEach(sec => {
+    const r = sec.getBoundingClientRect();
+    if (r.top <= navH && r.bottom > navH) {
+      // Check classes — ticker and features are light, about is slightly darker
+      isDark = false;
+    }
+  });
+  if (isDark) {
+    navEl.classList.add('nav-dark');
+  } else {
+    navEl.classList.remove('nav-dark');
+  }
+}
+
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(updateBeam);
+    ticking = true;
+  }
+}, { passive: true });
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+initBands();
+renderRecipes(RECIPES);
+observeAll();
+updateBeam();
 </script>
 </body>
 </html>
