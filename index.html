@@ -11,16 +11,14 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg-outer:     #D9D2C5;
-    --bg-paper:     #FAF7F1;
+    --bg-paper:     #FDFAF5;
     --bg-card:      #F7F3EC;
     --ink:          #1A1614;
     --ink-muted:    #7A6E60;
     --accent:       #C83535;
-    --accent-light: rgba(200,53,53,0.12);
     --accent-bg:    #FAF0F0;
     --border:       #DDD6C8;
-    --frame:        rgba(200,53,53,0.45);
+    --frame:        rgba(200,53,53,0.4);
     --font-display: 'Cormorant Garamond', Georgia, serif;
     --font-body:    'Libre Baskerville', Georgia, serif;
     --font-label:   'Jost', sans-serif;
@@ -28,13 +26,8 @@
 
   html { scroll-behavior: smooth; }
 
-  /* ── OUTER BACKGROUND — textured damask-like ── */
   body {
-    background-color: var(--bg-outer);
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E"),
-      radial-gradient(ellipse at 30% 40%, rgba(200,185,160,0.35) 0%, transparent 60%),
-      radial-gradient(ellipse at 70% 70%, rgba(180,165,140,0.25) 0%, transparent 55%);
+    background-color: #C8BDB0;
     color: var(--ink);
     font-family: var(--font-body);
     overflow-x: hidden;
@@ -42,245 +35,151 @@
     min-height: 100vh;
   }
 
-  /* ── MAIN FRAME — wraps EVERYTHING ── */
+  /* ── PAGE FRAME ── */
   .page-frame {
-    border: 1.5px solid var(--frame);
     position: relative;
-    /* thick rustic watercolor paper — multiple noise layers at different scales */
-    background-color: #F6F0E6;
+    background-color: var(--bg-paper);
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.18' numOctaves='8' seed='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23a)' opacity='0.13'/%3E%3C/svg%3E"),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='5' seed='8' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23b)' opacity='0.09'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' seed='14' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23c)' opacity='0.06'/%3E%3C/svg%3E"),
-      linear-gradient(175deg, #FBF7EF 0%, #F5EEE2 30%, #EFE8D8 60%, #EAE1CE 100%);
-    overflow: hidden;
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' seed='14' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23c)' opacity='0.06'/%3E%3C/svg%3E");
+    overflow: visible;
+    padding-top: 28px;
   }
 
-  /* corner ornaments */
-  .page-frame::before, .page-frame::after,
-  .corner-bl, .corner-br {
+  /* 3-sided border: left + right + bottom only, inset 20px, starting from nav midpoint */
+  .page-frame::after {
     content: '';
     position: absolute;
-    width: 22px; height: 22px;
-    border-color: var(--accent);
-    border-style: solid;
-    z-index: 20;
+    top: 28px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    border: 1px solid var(--frame);
+    border-top: none;
     pointer-events: none;
+    z-index: 0;
+    transition: top 0s;
   }
-  .page-frame::before { top: 8px; left: 8px;   border-width: 1.5px 0 0 1.5px; }
-  .page-frame::after  { top: 8px; right: 8px;  border-width: 1.5px 1.5px 0 0; }
-  .corner-bl          { bottom: 8px; left: 8px;  border-width: 0 0 1.5px 1.5px; }
-  .corner-br          { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; }
+  .page-frame::before { display: none; }
+  .corner-bl, .corner-br { display: none; }
 
-  /* ── NAV BAR ── */
+  /* ── NAV ── */
   .nav-bar {
     display: flex; align-items: center; justify-content: space-between;
     padding: 0.9rem 2.8rem;
-    border-bottom: 1px solid var(--frame);
+    margin: -28px 20px 0;
     position: relative;
+    z-index: 10;
   }
-
-  /* center line behind elements */
   .nav-bar::before {
-    content: '';
-    position: absolute; top: 50%; left: 0; right: 0;
-    height: 1px; background: var(--frame);
-    transform: translateY(-50%); z-index: 0;
+    content: ''; position: absolute; top: 50%; left: 0; right: 0;
+    height: 1px; background: var(--frame); transform: translateY(-50%); z-index: 0;
   }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 1.2rem; position: relative; z-index: 1; }
 
-  .nav-left, .nav-right {
-    display: flex; align-items: center; gap: 1.2rem;
-    position: relative; z-index: 1;
-  }
-
-  /* big circle pill — like Da Maria MENU */
   .nav-circle {
     width: 68px; height: 68px; border-radius: 50%;
     background: var(--accent);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-decoration: none; cursor: pointer;
     box-shadow: 0 4px 16px rgba(200,53,53,0.25);
-    transition: transform 0.2s;
-    flex-shrink: 0;
+    transition: transform 0.2s; flex-shrink: 0;
   }
   .nav-circle:hover { transform: scale(1.05); }
-  .nav-circle-label {
-    font-family: var(--font-label); font-size: 0.55rem; font-weight: 600;
-    letter-spacing: 0.25em; text-transform: uppercase; color: white; line-height: 1;
-  }
-  .nav-circle-dot {
-    width: 5px; height: 5px; border-radius: 50%; background: white;
-    margin-bottom: 0.2rem;
-  }
+  .nav-circle-label { font-family: var(--font-label); font-size: 0.55rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: white; line-height: 1; }
+  .nav-circle-dot { width: 5px; height: 5px; border-radius: 50%; background: white; margin-bottom: 0.2rem; }
 
-  /* small plain link */
-  .nav-link {
-    font-family: var(--font-label); font-size: 0.6rem; font-weight: 500;
-    letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-muted);
-    text-decoration: none; background: var(--bg-paper); padding: 0 0.4rem;
-    transition: color 0.2s;
-  }
+  .nav-link { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; background: var(--bg-paper); padding: 0 0.4rem; transition: color 0.2s; }
   .nav-link:hover { color: var(--accent); }
 
-  /* center logo block */
   .nav-logo-block {
     position: relative; z-index: 1;
     background: var(--bg-paper);
-    border: 1.5px solid var(--frame);
+    border: 1px solid var(--frame);
     padding: 0.35rem 2.2rem 0.45rem;
-    display: flex; flex-direction: column; align-items: center;
-    text-decoration: none;
+    display: flex; flex-direction: column; align-items: center; text-decoration: none;
   }
-  .nav-logo-main {
-    font-family: var(--font-display); font-size: 1.05rem; font-weight: 700;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); line-height: 1.1;
-  }
-  .nav-logo-sub {
-    font-family: var(--font-display); font-size: 0.68rem; font-weight: 300;
-    font-style: italic; color: var(--ink-muted); letter-spacing: 0.04em;
-  }
+  .nav-logo-main { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); line-height: 1.1; }
+  .nav-logo-sub  { font-family: var(--font-display); font-size: 0.68rem; font-weight: 300; font-style: italic; color: var(--ink-muted); letter-spacing: 0.04em; }
 
-  /* big oval reserve — like Da Maria RESERVE */
   .nav-oval {
     display: flex; align-items: center; gap: 0.5rem;
     font-family: var(--font-label); font-size: 0.6rem; font-weight: 600;
     letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent);
-    background: var(--bg-paper);
-    border: 1.5px solid var(--frame);
+    background: var(--bg-paper); border: 1px solid var(--frame);
     border-radius: 50px; padding: 0.55rem 1.8rem;
-    text-decoration: none; transition: all 0.2s; font-style: italic;
-    cursor: pointer;
+    text-decoration: none; transition: all 0.2s; font-style: italic; cursor: pointer;
   }
   .nav-oval:hover { background: var(--accent); color: white; }
   .nav-oval-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 
-  /* ── CENTERED TITLE ── */
+  /* ── TITLE ── */
   .hero-title-block {
     padding: 2.5rem 2.8rem 2rem;
-    border-bottom: 1px solid var(--frame);
     text-align: center;
+    margin: 0 20px;
   }
-
   .hero-giant-title {
     font-family: var(--font-display);
     font-size: clamp(3.5rem, 7vw, 6.5rem);
-    font-weight: 600;
-    line-height: 1;
-    color: var(--accent);
-    letter-spacing: 0.02em;
+    font-weight: 600; line-height: 1; color: var(--accent); letter-spacing: 0.02em;
   }
+  .hero-giant-title em { font-style: italic; font-weight: 300; }
+  .title-sep { display: inline-block; font-size: 0.5em; vertical-align: middle; margin: 0 0.3em; opacity: 0.4; }
 
-  .hero-giant-title em {
-    font-style: italic; font-weight: 300;
-  }
-
-  .title-sep {
-    display: inline-block;
-    font-size: 0.5em;
-    vertical-align: middle;
-    margin: 0 0.3em;
-    opacity: 0.4;
-  }
-
-  /* subtitle row */
+  /* ── SUBTITLE ROW ── */
   .hero-sub-row {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0.65rem 2.8rem;
-    border-bottom: 1px solid var(--frame);
+    padding: 0.65rem 2.8rem; border-bottom: 1px solid var(--frame);
+    margin: 0 20px;
   }
-  .hero-sub-left {
-    font-family: var(--font-display); font-size: 1rem; font-style: italic;
-    color: var(--ink-muted); font-weight: 300;
-  }
-  .hero-award {
-    font-family: var(--font-label); font-size: 0.58rem; font-weight: 400;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted);
-    display: flex; align-items: center; gap: 0.5rem;
-  }
+  .hero-sub-left { font-family: var(--font-display); font-size: 1rem; font-style: italic; color: var(--ink-muted); font-weight: 300; }
+  .hero-award { font-family: var(--font-label); font-size: 0.58rem; font-weight: 400; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-muted); display: flex; align-items: center; gap: 0.5rem; }
   .hero-award::before { content: '✦'; color: var(--accent); }
 
   /* ── HERO BODY ── */
-  .hero-body {
-    display: grid; grid-template-columns: 1fr 1fr;
-    min-height: 260px;
-    border-bottom: 1px solid var(--frame);
-  }
-  .hero-body-left {
-    padding: 2rem 3rem 2rem 2.8rem;
-    border-right: 1px solid var(--frame);
-    display: flex; flex-direction: column; justify-content: center;
-  }
-  .hero-eyebrow {
-    font-family: var(--font-label); font-size: 0.6rem; font-weight: 500;
-    letter-spacing: 0.38em; text-transform: uppercase; color: var(--accent);
-    margin-bottom: 1rem; display: flex; align-items: center; gap: 0.8rem;
-  }
+  .hero-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 260px; border-top: 1px solid var(--frame); border-bottom: 1px solid var(--frame); margin: 0 20px; }
+  .hero-body-left { padding: 2rem 3rem 2rem 2.8rem; border-right: 1px solid var(--frame); display: flex; flex-direction: column; justify-content: center; }
+  .hero-eyebrow { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.8rem; }
   .hero-eyebrow::before { content: ''; width: 1.8rem; height: 1px; background: var(--accent); flex-shrink: 0; }
-  .hero-tagline {
-    font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.2rem);
-    font-weight: 300; font-style: italic; color: var(--ink);
-    line-height: 1.2; margin-bottom: 1.2rem;
-  }
+  .hero-tagline { font-family: var(--font-display); font-size: clamp(1.5rem, 2.5vw, 2.2rem); font-weight: 300; font-style: italic; color: var(--ink); line-height: 1.2; margin-bottom: 1.2rem; }
   .hero-tagline strong { font-style: normal; font-weight: 600; color: var(--accent); }
   .hero-desc { font-size: 0.82rem; line-height: 1.8; color: var(--ink-muted); max-width: 350px; margin-bottom: 1.8rem; }
-  .hero-cta {
-    display: inline-flex; align-items: center; gap: 0.8rem;
-    font-family: var(--font-label); font-size: 0.63rem; font-weight: 500;
-    letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent);
-    text-decoration: none; border-bottom: 1.5px solid var(--accent);
-    padding-bottom: 0.3rem; transition: all 0.25s; width: fit-content;
-  }
+  .hero-cta { display: inline-flex; align-items: center; gap: 0.8rem; font-family: var(--font-label); font-size: 0.63rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent); text-decoration: none; border-bottom: 1.5px solid var(--accent); padding-bottom: 0.3rem; transition: all 0.25s; width: fit-content; }
   .hero-cta:hover { gap: 1.3rem; opacity: 0.7; }
-  .hero-body-right {
-    position: relative; overflow: hidden;
-    background: linear-gradient(160deg, #E0D8CC 0%, #D0C4B0 50%, #C4B69A 100%);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .hero-img-label {
-    font-family: var(--font-display); font-size: 0.95rem; font-style: italic;
-    color: rgba(90,75,55,0.3); letter-spacing: 0.08em; position: relative; z-index: 2;
-  }
 
-  /* sello */
-  .hero-stamp {
-    position: absolute; bottom: 2rem; left: -1.5rem;
-    width: 108px; height: 108px; background: var(--accent); border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    z-index: 10; box-shadow: 0 6px 24px rgba(200,53,53,0.3);
-    animation: spin 22s linear infinite;
-  }
+  .hero-body-right { position: relative; overflow: hidden; background: linear-gradient(160deg, #E0D8CC 0%, #D0C4B0 50%, #C4B69A 100%); display: flex; align-items: center; justify-content: center; }
+  .hero-img-label { font-family: var(--font-display); font-size: 0.95rem; font-style: italic; color: rgba(90,75,55,0.3); letter-spacing: 0.08em; position: relative; z-index: 2; }
+
+  .hero-stamp { position: absolute; bottom: 2rem; left: -1.5rem; width: 108px; height: 108px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 6px 24px rgba(200,53,53,0.3); animation: spin 22s linear infinite; }
   .hero-stamp-inner { display: flex; flex-direction: column; align-items: center; animation: spin 22s linear infinite reverse; }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   .stamp-line { font-family: var(--font-display); font-size: 0.46rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.88); text-align: center; line-height: 1.5; }
   .stamp-star { font-size: 0.9rem; color: white; }
 
-  /* ── MARQUEE — inside the frame ── */
-  .marquee-strip {
-    background: var(--accent); padding: 0.8rem 0;
-    overflow: hidden; white-space: nowrap;
-    border-bottom: 1px solid var(--frame);
-  }
+  /* ── MARQUEE ── */
+  .marquee-strip { background: var(--accent); padding: 0.8rem 0; overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--frame); margin: 0 20px; }
   .marquee-track { display: inline-flex; animation: marquee 28s linear infinite; }
   @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   .marquee-item { font-family: var(--font-label); font-size: 0.58rem; font-weight: 500; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(255,255,255,0.9); padding: 0 2.5rem; }
   .marquee-sep { color: rgba(255,255,255,0.45); }
 
   /* ── SECTION HEADER ── */
-  .section-header { text-align: center; padding: 2.5rem 2rem 1.5rem; border-bottom: 1px solid var(--frame); }
-  .section-label { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 1.1rem; }
+  .section-header { text-align: center; padding: 2.5rem 2rem 1.5rem; border-bottom: 1px solid var(--frame); margin: 0 20px; }
   .section-title { font-family: var(--font-display); font-size: clamp(3rem, 5.5vw, 5.5rem); font-weight: 300; line-height: 1; color: var(--ink); }
   .section-title em { font-style: italic; color: var(--accent); }
   .section-rule { width: 50px; height: 1px; background: var(--border); margin: 1.8rem auto 0; }
 
   /* ── SEARCH ── */
-  .search-wrap-outer { max-width: 580px; margin: 0 auto 2rem; padding: 1.5rem 2rem 0; }
+  .search-wrap-outer { max-width: 580px; margin: 0 auto; padding: 1.5rem 2rem 0; }
   .search-box { display: flex; align-items: center; border: 1px solid var(--border); background: white; transition: border-color 0.2s, box-shadow 0.2s; }
   .search-box:focus-within { border-color: var(--accent); box-shadow: 0 4px 18px rgba(200,53,53,0.1); }
   .search-icon { padding: 0 1.1rem; color: var(--accent); font-size: 0.85rem; pointer-events: none; opacity: 0.6; }
   .search-input { flex: 1; padding: 0.95rem 1rem 0.95rem 0; border: none; background: transparent; font-family: var(--font-body); font-size: 0.84rem; color: var(--ink); outline: none; }
   .search-input::placeholder { color: var(--ink-muted); font-style: italic; }
-  .filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; justify-content: center; }
-  .filter-btn { font-family: var(--font-label); font-size: 0.58rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.38rem 1rem; border: 1.5px solid rgba(200,53,53,0.25); background: var(--accent-bg); color: var(--accent); cursor: pointer; border-radius: 2px; transition: all 0.18s; }
+  .filter-row { display: flex; gap: 0.5rem; flex-wrap: nowrap; margin-top: 1rem; justify-content: center; width: max-content; margin-left: auto; margin-right: auto; }
+  .filter-btn { font-family: var(--font-label); font-size: 0.58rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.38rem 1rem; border: 1px solid rgba(200,53,53,0.25); background: var(--accent-bg); color: var(--accent); cursor: pointer; border-radius: 2px; transition: all 0.18s; }
   .filter-btn:hover { border-color: var(--accent); }
   .filter-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
 
@@ -306,23 +205,14 @@
   .no-results p:last-child { font-family: var(--font-label); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--border); }
 
   /* ── ABOUT ── */
-  .about-strip { background: var(--ink); display: grid; grid-template-columns: 1fr 1fr; min-height: 460px; border-top: 1px solid var(--frame); }
-  .about-text { padding: 5rem 4rem; display: flex; flex-direction: column; justify-content: center; }
-  .about-label { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: rgba(200,53,53,0.7); margin-bottom: 1.5rem; }
-  .about-title { font-family: var(--font-display); font-size: clamp(2.4rem, 4vw, 4rem); font-weight: 300; line-height: 1.1; color: #FAF7F1; margin-bottom: 2rem; }
-  .about-title em { font-style: italic; color: rgba(200,53,53,0.85); }
-  .about-body { font-size: 0.82rem; line-height: 2; color: rgba(240,235,225,0.55); max-width: 400px; }
-  .about-right { background: #141210; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-left: 1px solid rgba(200,53,53,0.2); }
-  .about-deco { position: absolute; font-family: var(--font-display); font-size: 22rem; font-weight: 700; color: rgba(255,255,255,0.025); user-select: none; line-height: 1; }
-  .about-quote { font-family: var(--font-display); font-size: 1.8rem; font-style: italic; font-weight: 300; color: rgba(240,235,225,0.4); text-align: center; padding: 3rem; line-height: 1.45; position: relative; z-index: 2; }
-  .about-quote small { display: block; margin-top: 1.2rem; font-size: 0.78rem; letter-spacing: 0.1em; opacity: 0.5; }
+  .about-strip { background: transparent; border-top: 1px solid var(--frame); border-bottom: 1px solid var(--frame); padding: 3rem 4rem; display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 20px; }
+  .about-label { font-family: var(--font-label); font-size: 0.6rem; font-weight: 500; letter-spacing: 0.38em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.2rem; }
+  .about-title { font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 300; line-height: 1.15; color: var(--ink); margin-bottom: 1.5rem; }
+  .about-title em { font-style: italic; color: var(--accent); }
+  .about-body { font-size: 0.83rem; line-height: 1.9; color: var(--ink-muted); max-width: 620px; }
 
-  /* ── FOOTER inside frame ── */
-  .site-footer {
-    border-top: 1px solid var(--frame);
-    padding: 2.2rem 3rem;
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
-  }
+  /* ── FOOTER ── */
+  .site-footer { border-top: 1px solid var(--frame); padding: 2.2rem 3rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 0 20px; }
   .footer-logo { font-family: var(--font-display); font-size: 1.1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
   .footer-copy { font-family: var(--font-label); font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-muted); }
   .footer-social { display: flex; gap: 1.5rem; }
@@ -332,16 +222,13 @@
   /* ── RESPONSIVE ── */
   @media (max-width: 860px) {
     body { padding: 1rem 0.6rem; }
-    .nav-link { display: none; }
+    .nav-link, .nav-oval { display: none; }
     .nav-bar { padding: 0.7rem 1.2rem; }
-    .hero-giant-title { font-size: clamp(4rem, 16vw, 8rem); padding-left: 1rem; margin-right: -1rem; }
-    .hero-sub-row, .hero-title-block { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .hero-title-block, .hero-sub-row { padding-left: 1.2rem; padding-right: 1.2rem; }
     .hero-body { grid-template-columns: 1fr; }
     .hero-body-right { display: none; }
     .hero-body-left { border-right: none; padding: 2.5rem 1.5rem; }
-    .about-strip { grid-template-columns: 1fr; }
-    .about-right { display: none; }
-    .about-text { padding: 3.5rem 2rem; }
+    .about-strip { padding: 3rem 2rem; }
     .recipes-section { padding: 0 1rem 4rem; }
     .site-footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
   }
@@ -351,17 +238,12 @@
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════
-     PAGE FRAME — wraps the entire site
-═══════════════════════════════════════════ -->
 <div class="page-frame">
   <div class="corner-bl"></div>
   <div class="corner-br"></div>
 
-  <!-- ── NAV ── -->
+  <!-- NAV -->
   <div class="nav-bar">
-
-    <!-- izquierda: círculo grande rojo tipo Da Maria -->
     <div class="nav-left">
       <a href="#recetas" class="nav-circle">
         <div class="nav-circle-dot"></div>
@@ -369,14 +251,10 @@
       </a>
       <a href="#nosotros" class="nav-link">Nosotros</a>
     </div>
-
-    <!-- centro: logo enmarcado -->
     <a href="#" class="nav-logo-block">
       <span class="nav-logo-main">Cocina a la Par</span>
       <span class="nav-logo-sub">Recetario Internacional</span>
     </a>
-
-    <!-- derecha: óvalo tipo Da Maria RESERVE -->
     <div class="nav-right">
       <a href="#" class="nav-link">Instagram</a>
       <a href="#recetas" class="nav-oval">
@@ -384,34 +262,21 @@
         Ver recetas
       </a>
     </div>
+  </div>
 
-  </div><!-- end nav-bar -->
-
-  <!-- ── TÍTULO GIGANTE que desborda ── -->
+  <!-- TÍTULO -->
   <div class="hero-title-block">
     <div class="hero-giant-title">
       Cocina <span class="title-sep">✦</span> <em>a la par</em>
     </div>
   </div>
 
-  <!-- subtítulo row -->
-  <div class="hero-sub-row">
-    <span class="hero-sub-left">de todos los sabores del mundo</span>
-    <span class="hero-award">Recetario internacional · desde 2025</span>
-  </div>
-
-  <!-- ── HERO BODY ── -->
+  <!-- HERO BODY -->
   <div class="hero-body">
     <div class="hero-body-left">
       <span class="hero-eyebrow">Recetas del mundo</span>
-      <h1 class="hero-tagline">
-        Cocinar <strong>juntos</strong>,<br>
-        sin importar<br>
-        <em>de dónde</em>
-      </h1>
-      <p class="hero-desc">
-        Un recetario internacional para cocinar juntos. Platos de distintas culturas, contados con calma, listos para hacerse en casa.
-      </p>
+      <h1 class="hero-tagline">Cocinar <strong>juntos</strong>,<br>sin importar <em>de dónde</em></h1>
+      <p class="hero-desc">Un recetario internacional para cocinar juntos. Platos de distintas culturas, contados con calma, listos para hacerse en casa.</p>
       <a href="#recetas" class="hero-cta">Ver recetas &nbsp;→</a>
     </div>
     <div class="hero-body-right">
@@ -426,7 +291,7 @@
     </div>
   </div>
 
-  <!-- ── MARQUEE ── -->
+  <!-- MARQUEE -->
   <div class="marquee-strip" aria-hidden="true">
     <div class="marquee-track">
       <span class="marquee-item">Recetas gratuitas <span class="marquee-sep">✦</span></span>
@@ -442,14 +307,12 @@
     </div>
   </div>
 
-  <!-- ── RECETAS ── -->
+  <!-- RECETAS -->
   <section id="recetas">
     <div class="section-header">
-      <span class="section-label">El recetario</span>
-      <h2 class="section-title">Las <em>recetas</em></h2>
+      <h2 class="section-title"><em>El recetario</em></h2>
       <div class="section-rule"></div>
     </div>
-
     <div class="search-wrap-outer">
       <div class="search-box">
         <span class="search-icon">⌕</span>
@@ -464,7 +327,6 @@
         <button class="filter-btn" onclick="setFilter('africa',this)">África</button>
       </div>
     </div>
-
     <div class="recipes-section">
       <div class="recipes-grid" id="recipesGrid">
 
@@ -557,23 +419,14 @@
     </div>
   </section>
 
-  <!-- ── ABOUT ── -->
+  <!-- ABOUT -->
   <section class="about-strip" id="nosotros">
-    <div class="about-text">
-      <span class="about-label">Sobre el proyecto</span>
-      <h2 class="about-title">Cocinar <em>juntos</em>,<br>sin importar<br>de dónde</h2>
-      <p class="about-body">Cocina a la Par nació de la idea de que cocinar es un idioma universal. Cada receta es un viaje: a un mercado de Bangkok, a una cocina de Roma, a una sobremesa en Lima. Acá juntamos esos sabores para que los hagas en casa, a tu ritmo, con lo que tenés.</p>
-    </div>
-    <div class="about-right">
-      <span class="about-deco">✦</span>
-      <blockquote class="about-quote">
-        "La mesa es el único lugar donde nadie se aburre en la primera hora."
-        <small>— Jean-Anthelme Brillat-Savarin</small>
-      </blockquote>
-    </div>
+    <span class="about-label">Sobre el proyecto</span>
+    <h2 class="about-title">Cocinar <em>juntos</em>, sin importar de dónde</h2>
+    <p class="about-body">Cocina a la Par nació de la idea de que cocinar es un idioma universal. Cada receta es un viaje: a un mercado de Bangkok, a una cocina de Roma, a una sobremesa en Lima. Acá juntamos esos sabores para que los hagas en casa, a tu ritmo, con lo que tenés.</p>
   </section>
 
-  <!-- ── FOOTER ── -->
+  <!-- FOOTER -->
   <div class="site-footer">
     <span class="footer-logo">Cocina a la Par</span>
     <span class="footer-copy">© 2025 · cocinaalapar.com</span>
@@ -583,7 +436,7 @@
     </div>
   </div>
 
-</div><!-- end page-frame -->
+</div>
 
 <script>
   let activeFilter = 'todas';
@@ -610,6 +463,22 @@
     document.getElementById('noResults').classList.toggle('hidden', visible > 0);
   }
   document.querySelectorAll('.recipe-card[data-category]').forEach((c,i) => c.style.animationDelay = (i*0.06)+'s');
+
+  // Align frame border top with nav center line
+  function alignFrameBorder() {
+    const nav = document.querySelector('.nav-bar');
+    const frame = document.querySelector('.page-frame');
+    if (!nav || !frame) return;
+    const navRect = nav.getBoundingClientRect();
+    const frameRect = frame.getBoundingClientRect();
+    const navCenter = navRect.top + navRect.height / 2 - frameRect.top;
+    // inject a style rule for ::after top
+    let st = document.getElementById('frame-after-style');
+    if (!st) { st = document.createElement('style'); st.id = 'frame-after-style'; document.head.appendChild(st); }
+    st.textContent = `.page-frame::after { top: ${navCenter}px !important; }`;
+  }
+  alignFrameBorder();
+  window.addEventListener('resize', alignFrameBorder);
 </script>
 </body>
 </html>
